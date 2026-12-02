@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Absensi QR KBM Albarokah 2</title>
+<script src="https://unpkg.com/html5-qrcode"></script>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f5f5f5;
+  margin: 0;
+  padding: 20px;
+  text-align: center;
+}
+.container {
+  max-width: 440px;
+  margin: auto;
+  background: white;
+  padding: 20px;
+  border-radius: 15px;
+}
+h2 { color: #b71c1c; }
+input, button {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px;
+  margin: 8px 0;
+  border-radius: 8px;
+  font-size: 16px;
+}
+input { border: 1px solid #ccc; }
+button {
+  background: #b71c1c;
+  color: white;
+  border: 0;
+  font-weight: bold;
+}
+#reader { width: 100%; margin-top: 15px; }
+#status { margin: 15px 0; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h2>KBM ALBAROKAH 2</h2>
+  <p>ABSENSI QR GENERUS</p>
+
+  <input id="teacher" placeholder="Nama Guru">
+  <input id="pin" type="password" placeholder="PIN Operator">
+
+  <button onclick="startScan()">MULAI SCAN</button>
+  <button onclick="stopScan()">HENTIKAN KAMERA</button>
+
+  <div id="reader"></div>
+  <div id="status">Scanner siap digunakan</div>
+</div>
+
+<script>
+let scanner = null;
+let running = false;
+let lastQR = "";
+
+function startScan() {
+  if (!document.getElementById("teacher").value.trim() ||
+      !document.getElementById("pin").value.trim()) {
+    document.getElementById("status").textContent =
+      "Isi nama guru dan PIN terlebih dahulu.";
+    return;
+  }
+
+  if (running) return;
+
+  scanner = new Html5Qrcode("reader");
+
+  scanner.start(
+    { facingMode: "environment" },
+    { fps: 10, qrbox: { width: 230, height: 230 } },
+    function(decodedText) {
+      if (decodedText === lastQR) return;
+      lastQR = decodedText;
+      document.getElementById("status").textContent =
+        "QR terbaca: " + decodedText;
+      stopScan();
+    },
+    function() {}
+  ).then(() => {
+    running = true;
+    document.getElementById("status").textContent =
+      "Kamera aktif. Arahkan ke QR siswa.";
+  }).catch(error => {
+    document.getElementById("status").textContent =
+      "Kamera gagal dibuka: " + error;
+  });
+}
+
+function stopScan() {
+  if (scanner && running) {
+    scanner.stop().then(() => {
+      running = false;
+      document.getElementById("status").textContent =
+        "Kamera dihentikan.";
+    });
+  }
+}
+</script>
+</body>
+</html>
