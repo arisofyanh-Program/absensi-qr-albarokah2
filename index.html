@@ -47,7 +47,8 @@ button {
 
   <input id="teacher" placeholder="Nama Guru">
   <input id="pin" type="password" placeholder="PIN Operator">
-
+  
+  <button onclick="loginGuru()">LOGIN GURU</button>
   <button onclick="startScan()">MULAI SCAN</button>
   <button onclick="stopScan()">HENTIKAN KAMERA</button>
 
@@ -80,7 +81,24 @@ let busy = false;
 function status(text) {
   document.getElementById("status").textContent = text;
 }
+function loginGuru() {
+  const teacher = document.getElementById("teacher").value.trim();
+  const pin = document.getElementById("pin").value.trim();
 
+  if (!teacher || !pin) {
+    status("Isi nama guru dan PIN terlebih dahulu.");
+    return;
+  }
+
+  document.getElementById("kirimAction").value = "login";
+  document.getElementById("kirimPIN").value = pin;
+  document.getElementById("kirimGuru").value = teacher;
+
+  document.getElementById("formAbsensi").action = APPS_SCRIPT_URL;
+  document.getElementById("formAbsensi").submit();
+
+  status("Memeriksa login guru...");
+}
 function startScan() {
   const teacher = document.getElementById("teacher").value.trim();
   const pin = document.getElementById("pin").value.trim();
