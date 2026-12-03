@@ -153,7 +153,27 @@ function stopScan() {
     status("Kamera dihentikan. Periksa hasil di Google Sheets.");
   });
 }
+window.addEventListener("message", function(event) {
+  const iframe = document.getElementById("hasilAbsensi");
 
+  if (event.source !== iframe.contentWindow) return;
+
+  const data = event.data;
+
+  if (!data || typeof data !== "object") return;
+
+  if (data.ok && data.token) {
+    localStorage.setItem("absensiToken", data.token);
+    localStorage.setItem(
+      "absensiGuru",
+      document.getElementById("teacher").value.trim()
+    );
+
+    status("Login berhasil. Sesi guru tersimpan.");
+  } else if (data.message) {
+    status(data.message);
+  }
+});
 </script>
 </body>
 </html>
