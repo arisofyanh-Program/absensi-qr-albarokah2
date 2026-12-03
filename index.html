@@ -53,55 +53,105 @@ button {
 
   <div id="reader"></div>
   <div id="status">Scanner siap digunakan</div>
+  
+<iframe name="hasilAbsensi" id="hasilAbsensi"
+        style="display:none"></iframe>
+
+<form id="formAbsensi"
+      method="POST"
+      target="hasilAbsensi">
+  <input type="hidden" name="id" id="kirimID">
+  <input type="hidden" name="pin" id="kirimPIN">
+  <input type="hidden" name="teacherName" id="kirimGuru">
+</form>
+
 </div>
 
 <script>
+
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyywtG75ZsrN4L62b2H1bQSbns10-CN0xVGCbiO0ETjjDy1dZV6uc_r1hqnvLhrAPEh/exec";
+
 let scanner = null;
 let running = false;
-let lastQR = "";
+let busy = false;
+
+function status(text) {
+  document.getElementById("status").textContent = text;
+}
 
 function startScan() {
-  if (!document.getElementById("teacher").value.trim() ||
-      !document.getElementById("pin").value.trim()) {
-    document.getElementById("status").textContent =
-      "Isi nama guru dan PIN terlebih dahulu.";
+  const teacher = document.getElementById("teacher").value.trim();
+  const pin = document.getElementById("pin").value.trim();
+
+  if (!teacher || !pin) {
+    status("Isi nama guru dan PIN terlebih dahulu.");
     return;
   }
 
-  if (running) return;
+  if (!APPS_SCRIPT_URL.endsWith("/exec") ||
+      APPS_SCRIPT_URL.startsWith("TEMPEL")) {
+    status("URL Apps Script belum dipasang.");
+    return;
+  }
+
+  if (running || busy) return;
 
   scanner = new Html5Qrcode("reader");
 
   scanner.start(
     { facingMode: "environment" },
     { fps: 10, qrbox: { width: 230, height: 230 } },
-    function(decodedText) {
-      if (decodedText === lastQR) return;
-      lastQR = decodedText;
-      document.getElementById("status").textContent =
-        "QR terbaca: " + decodedText;
-      stopScan();
-    },
-    function() {}
+    onScan,
+    () => {}
   ).then(() => {
     running = true;
-    document.getElementById("status").textContent =
-      "Kamera aktif. Arahkan ke QR siswa.";
+    status("Kamera aktif. Arahkan ke QR siswa.");
   }).catch(error => {
-    document.getElementById("status").textContent =
-      "Kamera gagal dibuka: " + error;
+    status("Kamera gagal dibuka: " + error);
   });
 }
 
-function stopScan() {
-  if (scanner && running) {
-    scanner.stop().then(() => {
-      running = false;
-      document.getElementById("status").textContent =
-        "Kamera dihentikan.";
-    });
+function onScan(decodedText) {
+  if (busy) return;
+
+  const id = decodedText.trim().toUpperCase();
+
+  if (!/^AK2-\d{3}$/.test(id)) {
+    status("QR tidak sesuai format ID siswa.");
+    return;
   }
+
+  busy = true;
+  status("Mengirim data absensi " + id + "...");
+
+  document.getElementById("kirimID").value = id;
+  document.getElementById("kirimPIN").value =
+    document.getElementById("pin").value.trim();
+  document.getElementById("kirimGuru").value =
+    document.getElementById("teacher").value.trim();
+
+  document.getElementById("formAbsensi").action =
+    APPS_SCRIPT_URL;
+
+  document.getElementById("formAbsensi").submit();
+
+  stopScan();
+
+  status("Permintaan dikirim. Periksa tab Log Kehadiran untuk memastikan hasilnya.");
 }
+
+function stopScan() {
+  if (!scanner || !running) return;
+
+  scanner.stop().then(() => {
+    running = false;
+    status("Kamera dihentikan. Periksa hasil di Google Sheets.");
+  }).catch(error => {
+    running = false;
+    status("Kamera dihentikan. Periksa hasil di Google Sheets.");
+  });
+}
+
 </script>
 </body>
 </html>
