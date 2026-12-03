@@ -58,11 +58,13 @@ button {
         style="display:none"></iframe>
 
 <form id="formAbsensi"
-      method="POST"
-      target="hasilAbsensi">
+  method="POST"
+  target="hasilAbsensi">
+  <input type="hidden" name="action" id="kirimAction">
   <input type="hidden" name="id" id="kirimID">
-  <input type="hidden" name="pin" id="kirimPIN">
+  <input type="hidden" name="token" id="kirimToken">
   <input type="hidden" name="teacherName" id="kirimGuru">
+  <input type="hidden" name="pin" id="kirimPIN">
 </form>
 
 </div>
