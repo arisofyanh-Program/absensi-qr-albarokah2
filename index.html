@@ -126,11 +126,12 @@ function onScan(decodedText) {
   busy = true;
   status("Mengirim data absensi " + id + "...");
 
-  document.getElementById("kirimID").value = id;
-  document.getElementById("kirimPIN").value =
-    document.getElementById("pin").value.trim();
-  document.getElementById("kirimGuru").value =
-    document.getElementById("teacher").value.trim();
+  document.getElementById("kirimAction").value = "attendance";
+document.getElementById("kirimID").value = id;
+document.getElementById("kirimToken").value =
+  localStorage.getItem("absensiToken") || "";
+document.getElementById("kirimGuru").value =
+  localStorage.getItem("absensiGuru") || "";
 
   document.getElementById("formAbsensi").action =
     APPS_SCRIPT_URL;
